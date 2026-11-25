@@ -11,3 +11,6 @@ __pycache__/
 
 # Secrets
 .env
+
+# Generated weather data
+data/raw/*.csv
