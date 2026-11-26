@@ -34,8 +34,8 @@ def build_historical_records(forecasts, references, location):
                 "horizon_hours": horizon,
                 "forecast_temperature": forecast_hourly[column][i],
                 "reference_temperature": reference_hourly["temperature_2m"][i],
-                "forecast_source": "Open-Meteo Previous Runs API",
-                "reference_source": "Open-Meteo Historical Archive",
+                "forecast_source": "GFS Global (Open-Meteo Previous Runs API)",
+                "reference_source": "ERA5 (Open-Meteo Historical Archive)",
             })
 
     return records

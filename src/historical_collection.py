@@ -30,18 +30,20 @@ def fetch_historical_data(
     }
 
     forecast_params = {
-        **params,
-        "hourly": [
-            "temperature_2m_previous_day1",
-            "temperature_2m_previous_day2",
-            "temperature_2m_previous_day3",
-        ],
-    }
+    **params,
+    "models": "gfs_global",
+    "hourly": [
+        "temperature_2m_previous_day1",
+        "temperature_2m_previous_day2",
+        "temperature_2m_previous_day3",
+    ],
+}
 
     reference_params = {
-        **params,
-        "hourly": "temperature_2m",
-    }
+    **params,
+    "models": "era5",
+    "hourly": "temperature_2m",
+}
 
     forecast_response = requests.get(
         FORECAST_URL, params=forecast_params, timeout=30
