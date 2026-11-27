@@ -1,3 +1,5 @@
+
+import argparse
 from calendar import monthrange
 from pathlib import Path
 
@@ -7,8 +9,12 @@ from src.historical_processing import (
     save_historical_records,
 )
 
+CITIES = {
+    "mannheim": (49.4, 8.6),
+    "berlin": (52.52, 13.405),
+}
+
 START = (2024, 4)
-END = (2026, 10)
 OUTPUT_DIR = Path("data/processed")
 
 
@@ -25,51 +31,72 @@ def iter_months(start, end):
 
 
 def main():
-    for year, month in iter_months(START, END):
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--city", choices=CITIES, required=True
+    )
+    parser.add_argument(
+        "--end", default="2026-10"
+    )
+    args = parser.parse_args()
+
+    latitude, longitude = CITIES[args.city]
+    end = tuple(map(int, args.end.split("-")))
+
+    if end < START or not 1 <= end[1] <= 12:
+        raise ValueError("Invalid end month")
+
+    for year, month in iter_months(START, end):
         month_id = f"{year}-{month:02d}"
+
         filename = OUTPUT_DIR / (
-            f"historical_mannheim_gfs_era5_{month_id}.csv"
+            f"historical_{args.city}_gfs_era5_{month_id}.csv"
         )
 
         if filename.exists():
-            print(f"{month_id}: Already saved, skipping")
+            print(f"{args.city} {month_id}: Skipping existing file")
             continue
 
         last_day = monthrange(year, month)[1]
 
         forecasts, references = fetch_historical_data(
-            49.4,
-            8.6,
+            latitude,
+            longitude,
             f"{month_id}-01",
             f"{month_id}-{last_day:02d}",
         )
 
         records = build_historical_records(
-            forecasts, references, "Mannheim"
+            forecasts, references, args.city.capitalize()
         )
 
         if not records:
             raise ValueError(f"No records for {month_id}")
 
         missing = sum(
-            record["forecast_temperature"] is None
-            or record["reference_temperature"] is None
-            for record in records
+            r["forecast_temperature"] is None
+            or r["reference_temperature"] is None
+            for r in records
         )
 
         keys = [
-            (record["target_time"], record["horizon_hours"])
-            for record in records
+            (r["target_time"], r["horizon_hours"])
+            for r in records
         ]
 
         if len(keys) != len(set(keys)):
-            raise ValueError(f"Duplicate records in {month_id}")
+            raise ValueError(f"Duplicates in {month_id}")
+
+        if missing:
+            raise ValueError(
+                f"{missing} incomplete records in {month_id}"
+            )
 
         save_historical_records(records, filename)
 
         print(
-            f"{month_id}: {len(records)} records saved, "
-            f"{missing} incomplete"
+            f"{args.city} {month_id}: "
+            f"{len(records)} records saved"
         )
 
 
