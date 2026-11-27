@@ -75,3 +75,31 @@ class TestMLFeatures(unittest.TestCase):
 
         with self.assertRaises(ValueError):
             make_features(incomplete)
+
+    def test_tokyo_timezone(self):
+        # 03:00 UTC corresponds to 12:00 in Tokyo
+        data = pd.DataFrame({
+            "target_time": pd.to_datetime(
+                ["2026-01-15T03:00:00Z"], utc=True
+            ),
+            "forecast_temperature": [10.0],
+            "horizon_hours": [24],
+        })
+
+        features_tokyo = make_features(
+            data, timezone="Asia/Tokyo"
+        )
+
+        self.assertAlmostEqual(
+            features_tokyo.iloc[0]["hour_sin"], 0.0
+        )
+        self.assertAlmostEqual(
+            features_tokyo.iloc[0]["hour_cos"], -1.0
+        )
+
+        features_berlin = make_features(data)
+
+        self.assertNotAlmostEqual(
+            features_tokyo.iloc[0]["hour_cos"],
+            features_berlin.iloc[0]["hour_cos"],
+        )

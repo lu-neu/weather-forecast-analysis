@@ -3,7 +3,10 @@ import numpy as np
 import pandas as pd
 
 
-def make_features(data: pd.DataFrame) -> pd.DataFrame:
+def make_features(
+    data: pd.DataFrame,
+    timezone: str = "Europe/Berlin",
+) -> pd.DataFrame:
     """Create ML features from forecast information."""
 
     required_columns = [
@@ -19,10 +22,7 @@ def make_features(data: pd.DataFrame) -> pd.DataFrame:
         raise ValueError("Feature data contains missing values")
 
     # Convert UTC timestamps to local time
-    local_time = data["target_time"].dt.tz_convert(
-        "Europe/Berlin"
-    )
-
+    local_time = data["target_time"].dt.tz_convert(timezone)
     hour = local_time.dt.hour
     month = local_time.dt.month
 

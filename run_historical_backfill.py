@@ -2,17 +2,13 @@
 import argparse
 from calendar import monthrange
 from pathlib import Path
+from src.locations import CITIES
 
 from src.historical_collection import fetch_historical_data
 from src.historical_processing import (
     build_historical_records,
     save_historical_records,
 )
-
-CITIES = {
-    "mannheim": (49.4, 8.6),
-    "berlin": (52.52, 13.405),
-}
 
 START = (2024, 4)
 OUTPUT_DIR = Path("data/processed")
@@ -40,7 +36,7 @@ def main():
     )
     args = parser.parse_args()
 
-    latitude, longitude = CITIES[args.city]
+    latitude, longitude, timezone = CITIES[args.city]
     end = tuple(map(int, args.end.split("-")))
 
     if end < START or not 1 <= end[1] <= 12:
@@ -64,6 +60,7 @@ def main():
             longitude,
             f"{month_id}-01",
             f"{month_id}-{last_day:02d}",
+            timezone=timezone,
         )
 
         records = build_historical_records(

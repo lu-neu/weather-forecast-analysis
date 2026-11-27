@@ -11,6 +11,7 @@ def fetch_historical_data(
     longitude: float,
     start_date: str,
     end_date: str,
+    timezone: str = "Europe/Berlin",
 ) -> tuple[dict, dict]:
     """Fetch historical forecasts and reanalysis reference data."""
 
@@ -23,7 +24,7 @@ def fetch_historical_data(
     params = {
         "latitude": latitude,
         "longitude": longitude,
-        "timezone": "Europe/Berlin",
+        "timezone": timezone,
         "start_date": (start - timedelta(days=1)).isoformat(),
         "end_date": (end + timedelta(days=1)).isoformat(),
         "timeformat": "unixtime",
@@ -63,11 +64,11 @@ def fetch_historical_data(
     if times != references["hourly"]["time"]:
         raise ValueError("Forecast and reference timestamps differ")
 
-    timezone = ZoneInfo("Europe/Berlin")
+    local_zone = ZoneInfo(timezone)
 
     indices = [
         i for i, timestamp in enumerate(times)
-        if start <= datetime.fromtimestamp(timestamp, timezone).date() <= end
+        if start <= datetime.fromtimestamp(timestamp, local_zone).date() <= end
     ]
 
     if not indices:
