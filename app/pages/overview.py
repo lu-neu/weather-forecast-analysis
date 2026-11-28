@@ -1,3 +1,4 @@
+
 import pandas as pd
 import streamlit as st
 from pathlib import Path
@@ -21,8 +22,28 @@ st.markdown(
 )
 
 # Sidebar
-st.sidebar.markdown("### 🌤️ Weather Forecast Analysis")
-st.sidebar.caption("Select cities")
+
+# Research Insights zuerst
+st.sidebar.markdown("**Research Insights**")
+
+st.sidebar.markdown(
+    "🌡️ **Warm bias · 6/7 cities**  \n"
+    "GFS is warmer than ERA5 at 24 h, except Oslo."
+)
+
+st.sidebar.markdown(
+    "🕒 **Shorter horizon, lower error**  \n"
+    "GFS errors decrease from 72 h to 24 h in all cities."
+)
+
+st.sidebar.markdown(
+    "🧠 **Local ML · 7/7 cities**  \n"
+    "Ridge and Boosting both improve 24 h forecast accuracy."
+)
+
+# Städte-Auswahl ganz nach unten
+st.sidebar.divider()
+st.sidebar.markdown("**Select cities**")
 
 selected_cities = city_selector(CITIES, "city_")
 
@@ -34,50 +55,21 @@ st.markdown(
     "and when does machine learning actually improve them?"
 )
 
-st.divider()
-
-# Dashboard KPIs: global project findings
-kpi_cols = st.columns(4, gap="small")
-
-kpis = [
-    ("Locations analyzed", "7", "Cities across different climates"),
-    ("Evaluation period", "May–Oct", "2026 · Historical test data"),
-    ("Best local improvement · 24 h", "57.2%", "Madrid · Locally trained Boosting",),
-    ("Largest transfer deterioration · 24 h", "79.2%", "Singapore · Mannheim-trained Boosting",),
-]
-
-st.caption(
-    "All MAE improvements are relative to the original GFS forecasts. "
-    "Forecast accuracy is evaluated against ERA5 reanalysis."
-)
-
-for column, (label, value, description) in zip(kpi_cols, kpis):
-    with column:
-        with st.container(border=True):
-            if "Best local improvement" in label:
-                st.caption(label)
-                st.markdown(f"### :green[↓ {value}]")
-
-            elif "Largest transfer deterioration" in label:
-                st.caption(label)
-                st.markdown(f"### :red[↑ {value}]")
-
-            else:
-                st.metric(label, value)
-
-            st.caption(description)
-
-# World map
-# Prepare map data
+# Prepare selected city coordinates for the world map
 map_data = pd.DataFrame(
     [
-        {"lat": latitude, "lon": longitude}
+        {
+            "city": city,
+            "lat": latitude,
+            "lon": longitude,
+        }
         for city, (latitude, longitude, timezone) in CITIES.items()
         if city in selected_cities
-    ]
+    ],
+    columns=["city", "lat", "lon"],
 )
 
-# Load historical data for the test period
+# Load aggregated historical test-period results
 @st.cache_data
 def load_model_comparison():
     file_path = (
@@ -113,52 +105,169 @@ for row in comparison.itertuples(index=False):
             }
         )
 
-# Dashboard layout
-map_col, findings_col = st.columns([1, 1.2], gap="large")
-chart_col, transfer_col = st.columns([1, 1.2], gap="large")
+# Upper dashboard: three KPIs and chronological split on the left, map on the right.
+summary_col, map_col = st.columns([1.8, 1.2], gap="large")
 
-with findings_col:
-    st.subheader("Research Insights")
+with summary_col:
+    # Dashboard KPIs: global project findings
+    kpi_cols = st.columns(3, gap="small")
 
-    insights = [
-        (
-            "🌡️ GFS overestimates temperatures in 6 of 7 cities",
-            "At the 24-hour horizon, GFS is systematically "
-            "warmer than ERA5 on average in all evaluated "
-            "cities except Oslo, where it is colder.",
-        ),
-        (
-            "🕒 Forecast accuracy improves as the event approaches",
-            "Across all seven cities, average GFS errors decrease "
-            "as the lead time shortens from 72 to 24 hours.",
-        ),
-        (
-            "🧠 Locally trained ML improves forecasts in all seven cities",
-            "Both Ridge Regression and Gradient Boosting reduce "
-            "the 24-hour GFS forecast error across all evaluated "
-            "locations, although improvements vary in magnitude.",
-        ),
+    kpis = [
+        ("Test period", "May–Oct", "2026 · Historical test data"),
+        ("Best local improvement · 24 h", "57.2%", "Madrid · Locally trained Boosting",),
+        ("Largest transfer deterioration · 24 h", "79.2%", "Singapore · Mannheim-trained Boosting",),
     ]
 
-    for title, description in insights:
-        with st.container(border=True):
-            st.markdown(f"**{title}**")
-            st.caption(description)
+    for column, (label, value, description) in zip(kpi_cols, kpis):
+        with column:
+            with st.container(border=True, height=210):
+                if "Best local improvement" in label:
+                    st.caption(label)
+                    st.markdown(f"### :green[↓ {value}]")
 
-if results:
-    results_df = pd.DataFrame(results)
+                elif "Largest transfer deterioration" in label:
+                    st.caption(label)
+                    st.markdown(f"### :red[↑ {value}]")
 
-    with map_col:
-        st.subheader("Analysis Locations")
-        st.map(map_data, height=280)
+                else:
+                    st.metric(label, value)
 
-    with chart_col:
-        st.subheader("Forecast Accuracy by City")
+                st.caption(description)
+
+    st.caption(
+        "All MAE improvements are relative to the original GFS forecasts. "
+        "Forecast accuracy is evaluated against ERA5 reanalysis."
+    )
+
+    st.markdown("#### Chronological Data Split")
+
+    split_data = pd.DataFrame([
+        {
+            "Stage": "Training",
+            "Start": "2024-04-01",
+            "End": "2026-01-01",
+        },
+        {
+            "Stage": "Validation",
+            "Start": "2026-01-04",
+            "End": "2026-05-01",
+        },
+        {
+            "Stage": "Test",
+            "Start": "2026-05-04",
+            "End": "2026-11-01",
+        },
+    ])
+
+    # Place all three periods on the same horizontal row.
+    split_data["Row"] = "Data split"
+
+    # Calculate the center of each period for its label.
+    start = pd.to_datetime(split_data["Start"])
+    end = pd.to_datetime(split_data["End"])
+
+    split_data["Midpoint"] = start + (end - start) / 2
+
+    bars = (
+        alt.Chart(split_data)
+        .mark_bar(size=36)
+        .encode(
+            x=alt.X("Start:T", title=None),
+            x2="End:T",
+            y=alt.Y("Row:N", axis=None),
+            color=alt.Color(
+                "Stage:N",
+                scale=alt.Scale(
+                    domain=["Training", "Validation", "Test"],
+                    range=["#476D9B", "#E3AA57", "#21836A"],
+                ),
+                legend=None,
+            ),
+            tooltip=[
+                "Stage:N",
+                alt.Tooltip("Start:T", format="%d %b %Y"),
+                alt.Tooltip("End:T", format="%d %b %Y"),
+            ],
+        )
+    )
+
+    labels = (
+        alt.Chart(split_data)
+        .mark_text(fontSize=13, fontWeight="bold")
+        .encode(
+            x="Midpoint:T",
+            y=alt.Y("Row:N", axis=None),
+            text="Stage:N",
+            color=alt.condition(
+                alt.datum.Stage == "Validation",
+                alt.value("#202020"),
+                alt.value("#FFFFFF"),
+            ),
+        )
+    )
+
+    chart = (bars + labels).properties(height=80)
+
+    st.altair_chart(chart, use_container_width=True)
+
+    st.caption(
+        "Three-day gaps separate training, validation and test. "
+        "After model selection, final models are fitted on "
+        "training + validation data. The test period "
+        "(May–October 2026) is excluded from training."
+    )
+
+with map_col:
+
+    world = (
+        alt.Chart(
+            alt.topo_feature(
+                "https://cdn.jsdelivr.net/npm/vega-datasets@3/data/world-110m.json",
+                "countries",
+            )
+        )
+        .mark_geoshape(
+            fill="#E6EAED",
+            stroke="#FFFFFF",
+            strokeWidth=0.4,
+        )
+    )
+
+    cities = (
+        alt.Chart(map_data)
+        .mark_circle(size=85, color="#C9545A")
+        .encode(
+            longitude="lon:Q",
+            latitude="lat:Q",
+            tooltip=[alt.Tooltip("city:N", title="City")],
+        )
+    )
+
+    world_map = (
+        alt.layer(world, cities)
+        .project(type="equalEarth")
+        .properties(height=230)
+    )
+
+    st.altair_chart(world_map, use_container_width=True)
+    st.caption(
+        f"Analysis locations · {len(selected_cities)} of {len(CITIES)} cities selected"
+    )
+
+# Lower dashboard: two equally visible result panels.
+# Reuse the upper columns to avoid unused vertical space.
+chart_col = summary_col
+transfer_col = map_col
+
+with chart_col:
+    st.subheader("Forecast Accuracy by City")
+    if results:
+        results_df = pd.DataFrame(results)
 
         gfs_tab, ml_tab = st.tabs([
-        "GFS · Horizons",
-        "ML · Local Models",
-    ])
+            "GFS · Horizons",
+            "ML · Local Models",
+        ])
 
         with gfs_tab:
             horizon_order = ["72 h", "48 h", "24 h"]
@@ -178,6 +287,9 @@ if results:
                             for city in selected_cities
                         ],
                         title=None,
+                        axis=alt.Axis(
+                            labelOverlap=False,
+                        ),
                     ),
                     yOffset=alt.YOffset(
                         "Horizon:N",
@@ -208,7 +320,7 @@ if results:
                         ),
                     ],
                 )
-                .properties(height=290)
+                .properties(height=230)
             )
 
             st.altair_chart(
@@ -253,48 +365,8 @@ if results:
                 sort=False,
                 height=290,
             )
-
-    with st.expander("Detailed model comparison (MAE)"):
-        detail_horizon = st.selectbox(
-            "Forecast horizon",
-            options=[24, 48, 72],
-            format_func=lambda h: f"{h} h",
-            key="detail_horizon",
-        )
-
-        comparison = load_model_comparison()
-
-        detail_columns = [
-            "city",
-            "GFS",
-            "Local bias",
-            "Ridge local",
-            "Gradient Boosting local",
-            "Ridge transfer",
-            "Gradient Boosting transfer",
-        ]
-
-        detail_data = comparison.loc[
-            comparison["city"].isin(selected_cities)
-            & (comparison["horizon"] == detail_horizon),
-            detail_columns,
-        ].copy()
-
-        detail_data["city"] = detail_data["city"].str.title()
-
-        st.dataframe(
-            detail_data,
-            hide_index=True,
-            use_container_width=True,
-        )
-
-        st.caption(
-            "Mean Absolute Error (MAE) in Kelvin. "
-            "Lower values indicate better accuracy."
-        )
-
-else:
-    st.info("Select at least one city to compare forecast errors.")
+    else:
+        st.info("Select at least one city to compare forecast errors.")
 
 # Geographical transfer heatmap
 transfer_col.subheader("Geographical Model Transfer")
@@ -395,34 +467,43 @@ else:
         "Select at least one city to display transfer results."
     )
 
-# Data sources and methodological limitations
-with st.expander("Data Sources & Methodology"):
-    st.markdown(
-        """
-        **Data sources**
-        - Forecasts: Open-Meteo Previous Runs API (GFS Global).
-        - Reference: Open-Meteo Historical Archive (ERA5 reanalysis).
-        - Historical period: April 2024 – October 2026.
-        - Evaluation period: May 4 – October 31, 2026.
+# Detailed model comparison follows both panels (collapsed by default).
+if results:
+    with st.expander("Detailed model comparison (MAE)"):
+        detail_horizon = st.selectbox(
+            "Forecast horizon",
+            options=[24, 48, 72],
+            format_func=lambda h: f"{h} h",
+            key="detail_horizon",
+        )
 
-        **Model evaluation**
-        - Forecast horizons: 24, 48, and 72 hours.
-        - Performance metric: Mean Absolute Error (MAE).
-        - Local models are trained on data from their respective cities.
-        - Transfer models are trained in Mannheim and evaluated
-          across different locations.
+        comparison = load_model_comparison()
 
-        **Statistical uncertainty**
-        - 95% confidence intervals are estimated using a paired
-          7-day block bootstrap.
-        - The comparisons are exploratory and are not adjusted
-          for multiple testing.
+        detail_columns = [
+            "city",
+            "GFS",
+            "Local bias",
+            "Ridge local",
+            "Gradient Boosting local",
+            "Ridge transfer",
+            "Gradient Boosting transfer",
+        ]
 
-        **Limitations**
-        - ERA5 is a model-based reanalysis, not an independent
-          weather-station observation.
-        - Results may not generalize to other periods or locations.
-        - Repeated examination of the test period limits the
-          interpretation as a strictly untouched final evaluation.
-        """
-    )
+        detail_data = comparison.loc[
+            comparison["city"].isin(selected_cities)
+            & (comparison["horizon"] == detail_horizon),
+            detail_columns,
+        ].copy()
+
+        detail_data["city"] = detail_data["city"].str.title()
+
+        st.dataframe(
+            detail_data,
+            hide_index=True,
+            use_container_width=True,
+        )
+
+        st.caption(
+            "Mean Absolute Error (MAE) in Kelvin. "
+            "Lower values indicate better accuracy."
+        )

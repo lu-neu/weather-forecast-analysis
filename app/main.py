@@ -14,6 +14,21 @@ st.set_page_config(
     layout="wide",
 )
 
+
+# Sidebar navigation heading styling
+st.html("""
+<style>
+    [data-testid="stNavSectionHeader"] {
+        font-size: 16px !important;
+        font-weight: 700 !important;
+        color: var(--st-text-color, #262730) !important;
+        margin-top: 8px !important;
+        margin-bottom: 12px !important;
+    }
+</style>
+""")
+
+
 pages = [
     st.Page(
         "pages/overview.py",
@@ -43,7 +58,9 @@ pages = [
     ),
 ]
 
-navigation = st.navigation(pages)
+navigation = st.navigation({
+    "🌤️ Weather Forecast Analysis": pages
+})
 navigation.run()
 
 st.caption(
