@@ -1,41 +1,76 @@
-# Weather Forecast Analytics
+# Weather Forecast Error Analysis & Machine Learning
 
-End-to-end data science project investigating the accuracy of short-term temperature forecasts and the potential for machine learning-based forecast corrections.
+**An end-to-end Python data science project investigating temperature forecast accuracy, machine-learning corrections, and geographical generalization.**
 
-## Data Validation (M1)
+This project evaluates GFS Global temperature forecasts across seven cities and three forecast horizons (24, 48, and 72 hours). It combines historical weather data analysis, statistical evaluation, machine learning, and an interactive Streamlit dashboard.
 
-**Dataset:** `weather_data_snapshot_2026-10-16.csv`
+The central research question is:
 
-**Location:** Mannheim, Germany
+**When can machine-learning models improve numerical weather forecasts, and how well do these improvements transfer to other locations?**
 
-**Source:** Open-Meteo APIs
+## Key Findings
 
-### Validation Results
+- **Local ML corrections can substantially improve forecast accuracy.** The largest observed improvement was a **57.2% reduction in MAE** for locally trained Gradient Boosting in Madrid at the 24-hour horizon.
+- **Geographical generalization is not guaranteed.** Transferring a Mannheim-trained Gradient Boosting model to Singapore increased the 24-hour MAE by **79.2%** relative to the original GFS forecast.
+- **Forecast accuracy improves as the forecast event approaches.** Across all seven cities, original GFS forecast errors decrease from the 72-hour to the 24-hour horizon.
+- **Forecast errors vary by location, time of day, and season.** The project explores systematic temperature biases and temporal error patterns.
 
-| Check | Result |
-|---|---|
-| Total records | 4,083 |
-| Complete records | 3,997 |
-| Invalid timestamps | 0 |
-| Duplicate timestamps | 0 |
-| Missing historical timestamps | 0 |
-| Missing reference temperatures | 3 |
-| Temperature plausibility | No suspicious values detected |
+All error measurements use ERA5 reanalysis as the reference. The machine-learning results are based on a held-out historical evaluation period and should be interpreted in light of the project's methodological limitations.
 
-Missing historical forecast values are concentrated in January 2024. The final three records without reference temperatures represent future forecast targets relative to the snapshot.
+## Interactive Dashboard
 
-### Methodological Considerations
+A five-page Streamlit application presents the main results:
 
-- Historical reference temperatures originate from model-based reanalysis data rather than independent weather station measurements.
-- Historical API data and operationally collected forecasts require careful comparison.
-- The original data collection scripts do not consistently preserve data provenance.
-- Forecast horizons and timezone handling require further verification before machine learning.
+1. **Overview** — Key findings, performance indicators, and a map of the seven locations.
+2. **Forecast Errors** — Bias, MAE, RMSE, time-of-day patterns, and seasonal variation.
+3. **ML Performance** — Local bias correction, Ridge Regression, and Gradient Boosting compared with original GFS forecasts.
+4. **Geographical Transfer** — Performance of Mannheim-trained models across other cities, including bootstrap confidence intervals.
+5. **Methodology & Data** — Data sources, evaluation methodology, and limitations.
 
-### Next Steps
+![Weather Forecast Performance Explorer — Overview](docs/images/overview.png)
 
-- M2: Code refactoring and modularization
-- M3: Exploratory data analysis
-- M4: Machine learning
-- M5–M6: Multi-location analysis and model comparison
-- M7: Interactive Streamlit dashboard
-- M8: Documentation and deployment
+*Interactive Streamlit dashboard showing forecast accuracy,
+machine-learning improvements, and geographical transfer results.*
+
+**Live dashboard:** Coming soon.
+
+## Data and Methodology
+
+**Data sources**
+- GFS Global forecasts: Open-Meteo Previous Runs API
+- Reference temperatures: Open-Meteo Historical Archive / ERA5 reanalysis
+
+**Study design**
+- Locations: Mannheim, Berlin, Oslo, Madrid, Cairo, Singapore, and Tokyo
+- Forecast horizons: 24, 48, and 72 hours
+- Historical data: April 2024 – October 2026
+- ML evaluation period: May 4 – October 31, 2026
+- Models: Local bias correction, Ridge Regression, and Gradient Boosting
+- Evaluation: MAE, bias, RMSE, and paired block-bootstrap confidence intervals
+
+## Technology
+
+**Python 3.11 · pandas · NumPy · scikit-learn · Streamlit · Altair · Jupyter · Git**
+
+The project separates data processing, analysis, testing, and presentation. The dashboard loads four precomputed CSV files and does not require the complete historical dataset to run.
+
+## Running the Dashboard Locally
+
+From the project root:
+
+1. Create and activate a Python virtual environment.
+2. Install dependencies with `pip install -r requirements.txt`.
+3. Start the dashboard with `streamlit run app/main.py`.
+
+Run the automated tests with:
+
+`python -m unittest discover -s tests -v`
+
+**Note:** Reproducing the complete historical analysis requires datasets that are not included in the repository. The precomputed dashboard results are included under `app/data/`.
+
+## Limitations
+
+- ERA5 is a model-based reanalysis rather than an independent weather-station observation dataset.
+- Repeated examination of the test period means that subsequent model comparisons should be considered exploratory.
+- Multiple comparisons have not been adjusted for.
+- Results may not generalize to other periods, forecasting systems, or locations.
