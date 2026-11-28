@@ -32,7 +32,7 @@ A five-page Streamlit application presents the main results:
 *Interactive Streamlit dashboard showing forecast accuracy,
 machine-learning improvements, and geographical transfer results.*
 
-**Live dashboard:** Coming soon.
+**Live dashboard:** [Explore the interactive dashboard](https://weather-forecast-explorer-luneu.streamlit.app/)
 
 ## Data and Methodology
 
@@ -95,3 +95,4 @@ information or data it contains.
 - Repeated examination of the test period means that subsequent model comparisons should be considered exploratory.
 - Multiple comparisons have not been adjusted for.
 - Results may not generalize to other periods, forecasting systems, or locations.
+

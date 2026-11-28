@@ -41,7 +41,7 @@ kpi_cols = st.columns(4, gap="small")
 
 kpis = [
     ("Locations analyzed", "7", "Cities across different climates"),
-    ("Evaluation period", "May–Oct '26", "Historical test data"),
+    ("Evaluation period", "May–Oct", "2026 · Historical test data"),
     ("Best local improvement · 24 h", "57.2%", "Madrid · Locally trained Boosting",),
     ("Largest transfer deterioration · 24 h", "79.2%", "Singapore · Mannheim-trained Boosting",),
 ]
