@@ -15,3 +15,6 @@ __pycache__/
 # Generated weather data
 data/raw/*.csv
 data/processed/*.csv
+
+# Local planning and milestone images
+*_Chattie.png
