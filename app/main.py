@@ -8,7 +8,7 @@ st.set_page_config(
 
 pages = [
     st.Page(
-        "overview.py",
+        "pages/overview.py",
         title="Overview",
         icon="🏠",
         default=True,

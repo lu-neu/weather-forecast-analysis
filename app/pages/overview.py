@@ -81,7 +81,7 @@ map_data = pd.DataFrame(
 @st.cache_data
 def load_model_comparison():
     file_path = (
-        Path(__file__).resolve().parent
+        Path(__file__).resolve().parents[1]
         / "data"
         / "model_comparison.csv"
     )
@@ -91,7 +91,7 @@ def load_model_comparison():
 @st.cache_data
 def load_transfer_bootstrap():
     file_path = (
-        Path(__file__).resolve().parent
+        Path(__file__).resolve().parents[1]
         / "data"
         / "transfer_bootstrap.csv"
     )
