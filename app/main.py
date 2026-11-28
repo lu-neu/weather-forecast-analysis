@@ -1,4 +1,12 @@
+import sys
+from pathlib import Path
+
 import streamlit as st
+
+project_root = Path(__file__).resolve().parent.parent
+
+if str(project_root) not in sys.path:
+    sys.path.insert(0, str(project_root))
 
 st.set_page_config(
     page_title="Weather Forecast Performance Explorer",
@@ -37,3 +45,11 @@ pages = [
 
 navigation = st.navigation(pages)
 navigation.run()
+
+st.caption(
+    "Weather data: [Open-Meteo](https://open-meteo.com/) "
+    "([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). "
+    "GFS Global: NOAA/NCEP. "
+    "ERA5 reanalysis: Copernicus Climate Change Service (C3S). "
+    "Results are derived and aggregated."
+)

@@ -68,6 +68,27 @@ Run the automated tests with:
 
 **Note:** Reproducing the complete historical analysis requires datasets that are not included in the repository. The precomputed dashboard results are included under `app/data/`.
 
+## Data Attribution and Licensing
+
+Forecast and reference data were accessed through
+[Open-Meteo](https://open-meteo.com/).
+
+- **Forecast model:** GFS Global (NOAA/NCEP)
+- **Reference dataset:** ERA5 reanalysis,
+  Copernicus Climate Change Service (C3S)
+- **Open-Meteo data licence:**
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+The included dashboard CSV files contain derived and aggregated
+evaluation metrics rather than the full historical weather data.
+
+Contains modified Copernicus Climate Change Service information
+(2024–2026). Neither the European Commission nor ECMWF is
+responsible for any use that may be made of the Copernicus
+information or data it contains.
+
+[Weather data by Open-Meteo.com](https://open-meteo.com/)
+
 ## Limitations
 
 - ERA5 is a model-based reanalysis rather than an independent weather-station observation dataset.
