@@ -58,6 +58,7 @@ st.caption(
     "not as an input feature."
 )
 
+
 st.markdown(
     """
     ## Data Sources
@@ -81,24 +82,76 @@ st.markdown(
 
     ## Forecast Correction Methods
 
-    We compare original GFS forecasts with three correction approaches:
+    Rather than predicting temperature directly, we estimate
+    systematic GFS forecast errors and subtract the predicted
+    errors from the original forecasts.
 
-    - Local bias correction
-    - Ridge Regression
-    - Gradient Boosting
+    We compare three correction approaches:
 
-    Local models are trained for individual cities. For the geographical
-    transfer experiment, models trained in Mannheim are evaluated in
-    other cities.
+    - **Local bias correction:** A horizon-specific mean error
+      estimated from historical training data. This provides
+      a simple and interpretable benchmark.
+    - **Ridge Regression:** A regularized linear model that
+      captures systematic relationships while limiting model
+      complexity. Input features are standardized.
+    - **Gradient Boosting:** A nonlinear model that can capture
+      more complex relationships and feature interactions.
+
+    **Training and model selection**
+
+    The data are split chronologically into training
+    (April 2024–December 2025), validation
+    (January 4–April 30, 2026), and test
+    (May 4–October 31, 2026), with three-day gaps.
+
+    Ridge Regression uses a fixed regularization parameter
+    (alpha = 1.0). Five Gradient Boosting configurations
+    are compared using Mannheim validation MAE across all
+    three forecast horizons.
+
+    The selected Boosting configuration is reused for local
+    models in other cities without separate hyperparameter
+    tuning. Final models are fitted on training and validation
+    data before test evaluation.
+
+    For geographical transfer, Mannheim-trained models are
+    evaluated in other cities without retraining or calibration.
 
     ## Evaluation and Uncertainty
 
-    The primary accuracy metric is **Mean Absolute Error (MAE)**.
-    Model improvements are measured relative to uncorrected GFS
-    forecasts, using ERA5 reanalysis as the reference.
+    The primary accuracy metric is **Mean Absolute Error (MAE)**,
+    measured in Kelvin against ERA5 reanalysis.
 
-    Uncertainty is assessed using **95% confidence intervals** from
-    a paired **7-day block bootstrap**.
+    Relative improvement is calculated as the percentage
+    reduction in MAE compared with uncorrected GFS forecasts.
+    Negative values indicate a deterioration in accuracy.
+
+    **Why block bootstrap?**
+
+    Hourly forecast errors are temporally dependent because
+    weather conditions persist over time. Resampling individual
+    observations would ignore this dependence.
+
+    We therefore use a paired moving block bootstrap with
+    168 consecutive hourly observations per block and
+    1,000 resamples.
+
+    Pairing preserves the comparison between model errors
+    at the same forecast targets. Block resampling partially
+    accounts for temporal dependence.
+
+    We report percentile-based 95% confidence intervals for
+    MAE differences. An interval entirely above zero suggests
+    an improvement under the chosen bootstrap assumptions.
+
+    The seven-day block length is a pragmatic choice.
+    A sensitivity analysis using 1-, 7-, and 14-day blocks
+    supports the descriptive horizon comparison in Notebook 01,
+    but does not establish robustness for every ML comparison.
+
+    Results are exploratory: confidence intervals are not
+    adjusted for multiple comparisons, and the test period
+    has been examined repeatedly.
 
     ## Limitations
 

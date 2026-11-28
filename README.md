@@ -1,21 +1,48 @@
 # Weather Forecast Error Analysis & Machine Learning
 
-**An end-to-end Python data science project investigating temperature forecast accuracy, machine-learning corrections, and geographical generalization.**
+**An end-to-end Python data science project exploring
+weather forecast accuracy, machine-learning corrections,
+and geographical generalization.**
 
-This project evaluates GFS Global temperature forecasts across seven cities and three forecast horizons (24, 48, and 72 hours). It combines historical weather data analysis, statistical evaluation, machine learning, and an interactive Streamlit dashboard.
+This project evaluates GFS Global temperature forecasts
+across seven cities and three forecast horizons
+(24, 48, and 72 hours). It combines statistical analysis,
+machine learning, and an interactive Streamlit dashboard.
 
-The central research question is:
-
-**When can machine-learning models improve numerical weather forecasts, and how well do these improvements transfer to other locations?**
+**Research question:** When can machine learning improve
+numerical weather forecasts, and do these improvements
+generalize across different climates and locations?
 
 ## Key Findings
 
-- **Local ML corrections can substantially improve forecast accuracy.** The largest observed improvement was a **57.2% reduction in MAE** for locally trained Gradient Boosting in Madrid at the 24-hour horizon.
-- **Geographical generalization is not guaranteed.** Transferring a Mannheim-trained Gradient Boosting model to Singapore increased the 24-hour MAE by **79.2%** relative to the original GFS forecast.
-- **Forecast accuracy improves as the forecast event approaches.** Across all seven cities, original GFS forecast errors decrease from the 72-hour to the 24-hour horizon.
-- **Forecast errors vary by location, time of day, and season.** The project explores systematic temperature biases and temporal error patterns.
 
-All error measurements use ERA5 reanalysis as the reference. The machine-learning results are based on a held-out historical evaluation period and should be interpreted in light of the project's methodological limitations.
+- **Local corrections can substantially improve accuracy.**
+  At the 24-hour horizon, locally trained Gradient Boosting
+  achieved its largest MAE reduction in Madrid (57.2%)
+  relative to the original GFS forecast.
+
+- **Geographical transfer can fail dramatically.**
+  At the 24-hour horizon, transferring a Mannheim-trained
+  Gradient Boosting model to Singapore increased MAE
+  by 79.2% relative to the original GFS forecast.
+
+- **Shorter forecast horizons yield lower errors.**
+  Across all seven cities, original GFS forecast errors
+  decrease from 72 to 24 hours.
+
+- **Forecast errors exhibit systematic patterns.**
+  Biases and error magnitudes vary across locations,
+  times of day, and seasons.
+
+**Main takeaway:** Strong local model performance does
+not guarantee successful geographical transfer.
+Models should be evaluated in their intended deployment
+environment rather than assumed to generalize.
+
+All evaluations use ERA5 reanalysis as the reference.
+The findings are exploratory: the historical test period
+has been examined repeatedly, and multiple comparisons
+have not been adjusted for.
 
 ## Interactive Dashboard
 
@@ -67,6 +94,61 @@ Run the automated tests with:
 `python -m unittest discover -s tests -v`
 
 **Note:** Reproducing the complete historical analysis requires datasets that are not included in the repository. The precomputed dashboard results are included under `app/data/`.
+
+
+## Reproducing the Historical Analysis
+
+The Streamlit dashboard can be run directly using the
+precomputed results in `app/data/`.
+
+Reproducing the full historical analysis requires downloading
+the underlying weather data, which are not included in the
+repository.
+
+### Historical data preparation
+
+Historical GFS forecasts and ERA5 reference temperatures
+are retrieved through Open-Meteo APIs.
+
+For example, to prepare the Mannheim dataset:
+
+```bash
+python run_historical_backfill.py --city mannheim --end 2026-10
+python run_merge_historical.py --city mannheim
+```
+
+The first script downloads monthly historical records.
+The second combines all 31 monthly files into a single
+city-level dataset and checks the expected record count.
+
+Repeat this procedure for Berlin, Oslo, Madrid, Cairo,
+Singapore, and Tokyo before running the full geographical
+analysis.
+
+### Analysis notebooks
+
+The analysis is organized into three notebooks:
+
+1. `01_statistical_analysis.ipynb` — Descriptive analysis
+   of historical forecast errors in Mannheim.
+2. `02_machine_learning.ipynb` — Local forecast correction,
+   model selection, and evaluation in Mannheim.
+3. `03_geographical_generalization.ipynb` — Cross-city
+   transfer, local model comparisons, and uncertainty
+   assessment.
+
+The third notebook also generates the four aggregated
+CSV files used by the dashboard.
+
+### Reproducibility limitations
+
+Historical datasets are excluded from Git because of
+their size. Reproducing the analysis requires API access
+and may depend on data availability.
+
+The notebooks document the analysis steps, but the
+complete workflow has not been independently verified
+as a one-command reproduction from a clean environment.
 
 ## Data Attribution and Licensing
 
